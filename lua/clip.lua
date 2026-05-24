@@ -1,4 +1,4 @@
-in_wayland = os.getenv("WAYLAND_DISPLAY") ~= nil
+local in_wayland = os.getenv("WAYLAND_DISPLAY") ~= nil
 if in_wayland then
 	vim.g.clipboard = {
 		name = "Wayland Clipboard",
@@ -8,7 +8,7 @@ if in_wayland then
 	}
 end
 
-in_wsl = os.getenv("WSL_DISTRO_NAME") ~= nil
+local in_wsl = os.getenv("WSL_DISTRO_NAME") ~= nil
 if in_wsl then
 	vim.g.clipboard = {
 		name = "wsl clipboard",

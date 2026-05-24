@@ -9,12 +9,13 @@ vim.api.nvim_set_hl(0, "Folded", {fg = "#aa0000", bg = "#191919", bold = true})
 
 --Diagnostic Colors
 vim.api.nvim_set_hl(0, "DiagnosticError", {fg = "#ff0000"})
+vim.api.nvim_set_hl(0, "DiagnosticError", {fg = "#ff0000"})
 vim.api.nvim_set_hl(0, "DiagnosticWarn", {fg = "#ffff00"})
 vim.api.nvim_set_hl(0, "DiagnosticInfo", {fg = "#00aa00"})
 vim.api.nvim_set_hl(0, "DiagnosticHint", {fg = "#80a0ff"})
 --Diagnostic window
 vim.api.nvim_set_hl(0, "NormalFloat", {bg = "NONE"})
-vim.api.nvim_set_hl(0, "FLoatBorder", {fg = "#404040", bg = "NONE"})
+vim.api.nvim_set_hl(0, "FloatBorder", {fg = "#404040", bg = "NONE"})
 vim.api.nvim_set_hl(0, "LSPInfoBorder", {fg = "#333333", bg = "NONE"})
 
 --Spelling
@@ -47,13 +48,13 @@ vim.api.nvim_set_hl(0, "NoiceCmdlinePopupBorderSearch", {fg = "#5F8700"})
 --Notify 
 vim.api.nvim_set_hl(0, "NotifyERRORBorder", {fg = "#404040"})
 vim.api.nvim_set_hl(0, "NotifyWARNBorder", {fg = "#404040"})
-vim.api.nvim_set_hl(0, "NotifyINFOBorder", {fg = "#404040"})
+vim.api.nvim_set_hl(0, "NotifyINFOBorder", {fg = "#66800B"})
 vim.api.nvim_set_hl(0, "NotifyDEBUGBorder", {fg = "#404040"})
 vim.api.nvim_set_hl(0, "NotifyTRACEBorder", {fg = "#404040"})
 
 vim.api.nvim_set_hl(0, "NotifyERRORIcon", {fg = "#900000"})
 vim.api.nvim_set_hl(0, "NotifyWARNIcon", {fg = "#D78000"})
-vim.api.nvim_set_hl(0, "NotifyINFOIcon", {fg = "#707070"})
+vim.api.nvim_set_hl(0, "NotifyINFOIcon", {fg = "#C3C3C3"})
 vim.api.nvim_set_hl(0, "NotifyDEBUGIcon", {fg = "#707070"})
 vim.api.nvim_set_hl(0, "NotifyTRACEIcon", {fg = "#007800"})
 

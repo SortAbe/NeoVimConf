@@ -1,13 +1,59 @@
 vim.cmd("hi clear")
 vim.opt.termguicolors = true
 vim.cmd("colorscheme cherry_rainbow")
-
-require("meta_colors/meta")
 require("meta_colors/map")
+require("meta_colors/meta")
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+if not (vim.uv or vim.loop).fs_stat(lazypath) then
+	require("bootloader").lazy(lazypath)
+end
 vim.opt.rtp:prepend(lazypath)
 local opts = require("lazy_opts")
+local deprecated_notices = {}
+local deprecated_queue = {}
+local deprecated_ready = false
+local function notify_deprecated(message)
+	vim.schedule(function()
+		vim.notify(message, vim.log.levels.WARN, { title = "Deprecated" })
+	end)
+end
+
+vim.api.nvim_create_autocmd("User", {
+	pattern = "VeryLazy",
+	once = true,
+	callback = function()
+		vim.schedule(function()
+			deprecated_ready = true
+			for _, message in ipairs(deprecated_queue) do
+				notify_deprecated(message)
+			end
+			deprecated_queue = {}
+		end)
+	end,
+})
+
+vim.deprecate = function(name, alternative, version, plugin)
+	local message = ("Deprecated: %s"):format(name or "unknown")
+	if alternative then
+		message = ("%s; use %s instead"):format(message, alternative)
+	end
+	if version then
+		message = ("%s; removal version: %s"):format(message, version)
+	end
+	if plugin then
+		message = ("%s; source: %s"):format(message, plugin)
+	end
+	if deprecated_notices[message] then
+		return
+	end
+	deprecated_notices[message] = true
+	if package.loaded["noice"] or deprecated_ready then
+		notify_deprecated(message)
+	else
+		table.insert(deprecated_queue, message)
+	end
+end
 require("lazy").setup("plugins", opts)
 
 --Overwritten
@@ -91,10 +137,13 @@ vim.api.nvim_create_autocmd({ "BufLeave", "BufWinLeave" }, { pattern = "*.*", co
 local group = vim.api.nvim_create_augroup("ReturnCursor", { clear = true })
 vim.api.nvim_create_autocmd("VimLeave", { command = "set guicursor=a:ver20-blinkon700-blinkoff300", group = group })
 
---Python
-vim.cmd("let g:python3_host_prog = '/usr/bin/python3'")
+-- Python provider
+local python3 = vim.fn.exepath("python3")
+if python3 ~= "" then
+	vim.g.python3_host_prog = python3
+end
 
-diag_show = true
+local diag_show = true
 local Hover = vim.api.nvim_create_augroup("Hover", { clear = true })
 vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
 	pattern = "*",
@@ -128,19 +177,18 @@ vim.api.nvim_create_autocmd({ "InsertLeave" }, {
 })
 
 vim.lsp.enable({
-	"awkls",
 	"arduino_language_server",
+	"awkls",
 	"bashls",
 	"clangd",
 	"cssls",
 	"vtsls",
-	-- "denols",
 	"html",
 	"phpactor",
 	"powershell_es",
-	"pyright",
 	"rust-analyzer",
 	"sqls",
+	"ty",
 })
 vim.diagnostic.config({
 	virtual_text = false,
@@ -165,7 +213,9 @@ vim.diagnostic.config({
 		[vim.diagnostic.severity.WARN] = "WarningMsg",
 	},
 })
-vim.lsp.inlay_hint.enable(true)
+if vim.lsp.inlay_hint then
+	vim.lsp.inlay_hint.enable(true)
+end
 require("keymap")
 require("clip")
 require("filetype")

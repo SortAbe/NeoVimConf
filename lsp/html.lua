@@ -4,6 +4,7 @@ return {
 	filetypes = {
 		"templ",
 		"html",
+		"php",
 	},
 	root_markers = {
 		".git/",

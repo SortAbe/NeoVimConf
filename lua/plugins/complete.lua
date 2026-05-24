@@ -15,11 +15,11 @@ return {
 		require("luasnip.loaders.from_vscode").lazy_load()
 		local cmp_autopairs = require("nvim-autopairs.completion.cmp")
 		local cmp = require("cmp")
-
 		local icons = {
 			Text = "",
 			Function = "",
 			Field = "",
+			Module = "",
 			Method = "",
 			Property = "",
 			Snippet = "󰆐",
@@ -77,9 +77,28 @@ return {
 				}),
 			},
 			formatting = {
-				format = function(_, vim_item)
-					vim_item.kind = (icons[vim_item.kind] or "") .. " " .. vim_item.kind
-					return vim_item
+				format = function(_, item)
+					local ELLIPSIS = "…"
+					local MAX_LABEL_WIDTH = 20
+					local MAX_MENU_WIDTH = 35
+					local MAX_KIND_WIDTH = 14
+					local get_ws = function(max, len)
+						return (" "):rep(max - len)
+					end
+					local abbr_item = item.abbr  or ""
+					if #abbr_item > MAX_LABEL_WIDTH then
+						item.abbr = vim.fn.strcharpart(abbr_item, 0, MAX_LABEL_WIDTH) .. ELLIPSIS
+					else
+						item.abbr = abbr_item .. get_ws(MAX_LABEL_WIDTH, #abbr_item)
+					end
+					local menu_item = item.menu  or ""
+					if #menu_item > MAX_MENU_WIDTH then
+						item.menu = vim.fn.strcharpart(menu_item, 0, MAX_MENU_WIDTH) .. ELLIPSIS
+					else
+						item.menu = menu_item .. get_ws(MAX_MENU_WIDTH, #menu_item)
+					end
+					item.kind = (icons[item.kind] or " ") .. " " .. item.kind .. " "
+					return item
 				end,
 			},
 			experimental = {
@@ -95,7 +114,7 @@ return {
 				["<CR>"] = cmp.mapping.confirm({ select = true }), -- Accept currently selected item. Set `select` to `false` to only confirm explicitly selected items.
 			}),
 			sources = cmp.config.sources(
-				{ { name = "luasnip" }, { name = "nvim_lsp" }, { name = "buffer" } },
+				{ { name = "nvim_lsp" }, { name = "buffer" }, { name = "luasnip" } },
 				{ { name = "path" } }
 			),
 		})

@@ -6,8 +6,8 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNew" }, {
 		elseif vim.api.nvim_buf_get_option(0, "filetype") == "python" then
 			vim.opt.expandtab = true
 			vim.opt.shiftwidth = 0
-			Set = vim.opt
-			Let = vim.g
+			local Set = vim.opt
+			local Let = vim.g
 			Set.shiftwidth = 0
 			Let.pyindent_open_paren = Set.shiftwidth
 		elseif vim.api.nvim_buf_get_option(0, "filetype") == "cpp" then

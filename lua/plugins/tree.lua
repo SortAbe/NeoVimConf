@@ -1,47 +1,38 @@
-return { "nvim-treesitter/nvim-treesitter", config = function()
-require("nvim-treesitter.configs").setup({
-	ensure_installed = {
-		"awk",
-		"bash",
-		"c",
-		"cmake",
-		"comment",
-		"cpp",
-		"css",
-		"diff",
-		"disassembly",
-		"dot",
-		"query",
-		"java",
-		"javascript",
-		"json",
-		"html",
-		"http",
-		"lua",
-		"make",
-		"objdump",
-		"python",
-		"regex",
-		"rust",
-		"sql",
-		"ssh_config",
-		"toml",
-		"vim",
-		"vimdoc",
-		"yaml",
+return {
+	"nvim-treesitter/nvim-treesitter",
+	branch = "main",
+	build = ":TSUpdate",
+	lazy = false,
+	opts = {
+		install_dir = vim.fn.stdpath("data") .. "/site",
 	},
-	sync_install = true,
-	auto_install = false,
-	highlight = {
-		enable = true,
-		disable = function(lang, buf)
-			local max_filesize = 100 * 1024 -- 100 KB
-			local ok, stats = pcall(vim.loop.fs_stat, vim.api.nvim_buf_get_name(buf))
-			if ok and stats and stats.size > max_filesize then
-				return true
-			end
-		end,
-		additional_vim_regex_highlighting = false,
-	},
-})
-end}
+	config = function(_, opts)
+		local nts = require("nvim-treesitter")
+
+		nts.setup(opts)
+
+		nts.install({
+			"bash",
+			"c",
+			"cpp",
+			"css",
+			"html",
+			"java",
+			"javascript",
+			"json",
+			"lua",
+			"python",
+			"rust",
+			"sql",
+			"toml",
+			"vim",
+			"vimdoc",
+			"yaml",
+		})
+		vim.api.nvim_create_autocmd("FileType", {
+			callback = function(args)
+				pcall(vim.treesitter.start, args.buf)
+			end,
+		})
+	end,
+}

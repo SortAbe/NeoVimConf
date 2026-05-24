@@ -1,29 +1,67 @@
 return {
 	"nvim-treesitter/nvim-treesitter-textobjects",
-	dependencies = { "nvim-treesitter/nvim-treesitter" },
+	branch = "main",
+	dependencies = {
+		{
+			"nvim-treesitter/nvim-treesitter",
+			branch = "main",
+		},
+	},
 	config = function()
-		require("nvim-treesitter.configs").setup({
-			textobjects = {
-				select = {
-					enable = true,
-					lookahead = true,
-					keymaps = {
-						["af"] = "@function.outer",
-						["if"] = "@function.inner",
-						["al"] = "@block.outer",
-						["il"] = "@block.inner",
-						["ac"] = "@class.outer",
-						["ic"] = { query = "@class.inner", desc = "Select inner part of a class region" },
-						["as"] = { query = "@scope", query_group = "locals", desc = "Select language scope" },
-					},
-					selection_modes = {
-						["@parameter.outer"] = "v", -- charwise
-						["@function.outer"] = "V", -- linewise
-						["@class.outer"] = "<c-v>", -- blockwise
-					},
-					include_surrounding_whitespace = false,
+		local ts_textobjects = require("nvim-treesitter-textobjects")
+
+		ts_textobjects.setup({
+			select = {
+				lookahead = true,
+				selection_modes = {
+					["@function.outer"] = "V",
+					["@class.outer"] = "<c-v>",
 				},
+				include_surrounding_whitespace = false,
 			},
 		})
+
+		local select = require("nvim-treesitter-textobjects.select")
+		local move = require("nvim-treesitter-textobjects.move")
+
+		vim.keymap.set({ "x", "o" }, "af", function()
+			select.select_textobject("@function.outer", "textobjects")
+		end, { desc = "Select around function" })
+
+		vim.keymap.set({ "x", "o" }, "if", function()
+			select.select_textobject("@function.inner", "textobjects")
+		end, { desc = "Select inside function" })
+
+		vim.keymap.set({ "x", "o" }, "ac", function()
+			select.select_textobject("@class.outer", "textobjects")
+		end, { desc = "Select around class" })
+
+		vim.keymap.set({ "x", "o" }, "ic", function()
+			select.select_textobject("@class.inner", "textobjects")
+		end, { desc = "Select inside class" })
+
+		vim.keymap.set({ "x", "o" }, "al", function()
+			select.select_textobject("@block.outer", "textobjects")
+		end, { desc = "Select around block" })
+
+		vim.keymap.set({ "x", "o" }, "il", function()
+			select.select_textobject("@block.inner", "textobjects")
+		end, { desc = "Select inside block" })
+
+		vim.keymap.set({ "n", "x", "o" }, "]f", function()
+			move.goto_next_start("@function.outer", "textobjects")
+		end, { desc = "Next function start" })
+
+		vim.keymap.set({ "n", "x", "o" }, "[f", function()
+			move.goto_previous_start("@function.outer", "textobjects")
+		end, { desc = "Previous function start" })
+
+		vim.keymap.set({ "n", "x", "o" }, "]c", function()
+			move.goto_next_start("@class.outer", "textobjects")
+		end, { desc = "Next class start" })
+
+		vim.keymap.set({ "n", "x", "o" }, "[c", function()
+			move.goto_previous_start("@class.outer", "textobjects")
+		end, { desc = "Previous class start" })
 	end,
 }
