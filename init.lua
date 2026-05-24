@@ -11,27 +11,7 @@ end
 vim.opt.rtp:prepend(lazypath)
 local opts = require("lazy_opts")
 local deprecated_notices = {}
-local deprecated_queue = {}
-local deprecated_ready = false
-local function notify_deprecated(message)
-	vim.schedule(function()
-		vim.notify(message, vim.log.levels.WARN, { title = "Deprecated" })
-	end)
-end
-
-vim.api.nvim_create_autocmd("User", {
-	pattern = "VeryLazy",
-	once = true,
-	callback = function()
-		vim.schedule(function()
-			deprecated_ready = true
-			for _, message in ipairs(deprecated_queue) do
-				notify_deprecated(message)
-			end
-			deprecated_queue = {}
-		end)
-	end,
-})
+local deprecated_messages = {}
 
 vim.deprecate = function(name, alternative, version, plugin)
 	local message = ("Deprecated: %s"):format(name or "unknown")
@@ -48,12 +28,21 @@ vim.deprecate = function(name, alternative, version, plugin)
 		return
 	end
 	deprecated_notices[message] = true
-	if package.loaded["noice"] or deprecated_ready then
-		notify_deprecated(message)
-	else
-		table.insert(deprecated_queue, message)
-	end
+	table.insert(deprecated_messages, message)
 end
+
+vim.api.nvim_create_autocmd("VimLeave", {
+	callback = function()
+		if #deprecated_messages == 0 then
+			return
+		end
+
+		io.stderr:write(("\nNeovim deprecated notices (%d):\n"):format(#deprecated_messages))
+		for _, message in ipairs(deprecated_messages) do
+			io.stderr:write(("  - %s\n"):format(message))
+		end
+	end
+})
 require("lazy").setup("plugins", opts)
 
 --Overwritten
@@ -174,6 +163,15 @@ vim.api.nvim_create_autocmd({ "InsertLeave" }, {
 		vim.diagnostic.show()
 	end,
 	group = "Insert",
+})
+
+local lsp_capabilities = vim.lsp.protocol.make_client_capabilities()
+local has_cmp_lsp, cmp_lsp = pcall(require, "cmp_nvim_lsp")
+if has_cmp_lsp then
+	lsp_capabilities = cmp_lsp.default_capabilities(lsp_capabilities)
+end
+vim.lsp.config("*", {
+	capabilities = lsp_capabilities,
 })
 
 vim.lsp.enable({

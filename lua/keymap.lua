@@ -12,8 +12,28 @@ vim.keymap.set("n", "<Space>x", ":Oil --float<CR>", { silent = true }) --File ex
 
 vim.keymap.set("n", "<A-r>", vim.lsp.buf.rename, { silent = true }) --LSP
 
-vim.keymap.set("n", "<A-n>", ":lua vim.diagnostic.goto_next()<CR>", { silent = true }) --LSP
-vim.keymap.set("n", "<A-N>", ":lua vim.diagnostic.goto_prev()<CR>", { silent = true }) --LSP
+vim.keymap.set("n", "<A-n>", function()
+	vim.diagnostic.jump({ count = 1, float = true })
+end, { silent = true }) --LSP
+vim.keymap.set("n", "<A-N>", function()
+	vim.diagnostic.jump({ count = -1, float = true })
+end, { silent = true }) --LSP
+
+vim.api.nvim_create_autocmd("LspAttach", {
+	callback = function(event)
+		local opts = { buffer = event.buf, silent = true }
+		vim.keymap.set("n", "K", require("lsp_hover").open, opts)
+		vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+		vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
+		vim.keymap.set("n", "gi", vim.lsp.buf.implementation, opts)
+		vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
+		vim.keymap.set("n", "<Space>D", vim.lsp.buf.type_definition, opts)
+		vim.keymap.set("n", "<Space>ca", vim.lsp.buf.code_action, opts)
+		vim.keymap.set("n", "<Space>ds", vim.lsp.buf.document_symbol, opts)
+		vim.keymap.set("n", "<Space>ws", vim.lsp.buf.workspace_symbol, opts)
+	end,
+})
+
 vim.keymap.set("n", "<Space>u", ":e!<CR>", { silent = true }) --File explore
 vim.keymap.set("n", "<Space>U", ":normal 1000u<CR>", { silent = true }) --File explore
 vim.keymap.set("n", "<Space>R", ":normal 1000<C-R><CR>", { silent = true }) --File explore

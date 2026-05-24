@@ -1,5 +1,6 @@
 return {
 	"folke/noice.nvim",
+	main = "noice",
 	event = "VeryLazy",
 	dependencies = {
 		"MunifTanjim/nui.nvim",
@@ -28,9 +29,9 @@ return {
 	opts = {
 		routes = {
 			{
-				-- Deprecated notices are produced by init.lua with WARN level.
+				-- Deprecated notices are collected by init.lua and printed on exit.
 				filter = { event = "notify", warning = true, find = "Deprecated:" },
-				view = "notify",
+				opts = { skip = true },
 			},
 			{
 				filter = { event = "msg_show", kind = "shell_out" },
@@ -54,6 +55,21 @@ return {
 		lsp = {
 			progress = {
 				enabled = false,
+			},
+			hover = {
+				enabled = true,
+				view = "popup",
+				opts = {
+					enter = true,
+					position = "50%",
+					size = {
+						width = 110,
+						height = 24,
+					},
+					border = {
+						style = "rounded",
+					},
+				},
 			},
 			signature = {
 				enabled = false,
