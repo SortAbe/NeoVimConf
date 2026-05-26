@@ -22,7 +22,7 @@ end, { silent = true }) --LSP
 vim.api.nvim_create_autocmd("LspAttach", {
 	callback = function(event)
 		local opts = { buffer = event.buf, silent = true }
-		vim.keymap.set("n", "K", require("lsp_hover").open, opts)
+		vim.keymap.set("n", "K", require("logic/lsp_hover").open, opts)
 		vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
 		vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
 		vim.keymap.set("n", "gi", vim.lsp.buf.implementation, opts)

@@ -10,6 +10,11 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNew" }, {
 			local Let = vim.g
 			Set.shiftwidth = 0
 			Let.pyindent_open_paren = Set.shiftwidth
+			-- Python provider
+			local python3 = vim.fn.exepath("python3")
+			if python3 ~= "" then
+				vim.g.python3_host_prog = python3
+			end
 		elseif vim.api.nvim_buf_get_option(0, "filetype") == "cpp" then
 			vim.opt.expandtab = true
 			vim.opt.shiftwidth = 3
