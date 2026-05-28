@@ -1,6 +1,3 @@
-vim.cmd("hi clear")
-vim.opt.termguicolors = true
-
 --Overwritten
 vim.opt.expandtab = false
 vim.opt.shiftwidth = 2

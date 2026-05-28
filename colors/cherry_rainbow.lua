@@ -1,3 +1,5 @@
+vim.cmd("hi clear")
+vim.opt.termguicolors = true
 --Background
 vim.api.nvim_set_hl(0, "Normal", { fg = "NONE", bg = "#151515" })
 

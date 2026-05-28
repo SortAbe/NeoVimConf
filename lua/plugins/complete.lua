@@ -27,7 +27,6 @@ return {
 			Class = "󰠱",
 			Keyword = "󰌆",
 		}
-
 		vim.api.nvim_set_hl(0, "CmpItemAbbrMatch", { link = "Constant" })
 		vim.api.nvim_set_hl(0, "CmpItemKindText", { link = "Constant" })
 		vim.api.nvim_set_hl(0, "CmpItemKindMethod", { link = "Function" })
