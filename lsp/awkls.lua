@@ -1,9 +1,7 @@
 return {
 	cmd = { "awk-language-server" },
 	filetypes = { "awk" },
-	root_markers = {
-		"*.awk",
-	},
+	root_markers = { "*.awk" },
 	single_file_support = true,
 	handlers = {
 		["workspace/workspaceFolders"] = function()

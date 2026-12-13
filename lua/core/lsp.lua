@@ -13,6 +13,7 @@ vim.lsp.enable({
 	"bashls",
 	"clangd",
 	"cssls",
+	"lean",
 	"vtsls",
 	"html",
 	"phpactor",
